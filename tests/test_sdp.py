@@ -14,6 +14,7 @@ from aiortc.sdp import (
     H264Profile,
     SessionDescription,
     SsrcDescription,
+    parameters_from_sdp,
     parse_h264_profile_level_id,
 )
 
@@ -2029,6 +2030,15 @@ a=sctpmap:5000 webrtc-datachannel 1024
         self.assertEqual(d.media[2].profile, "DTLS/SCTP")
         self.assertEqual(d.media[2].direction, None)
         self.assertEqual(d.media[2].msid, None)
+
+    def test_parameters_from_sdp_maxaveragebitrate(self) -> None:
+        params = parameters_from_sdp(
+            "maxaveragebitrate=128000;maxplaybackrate=48000;stereo=1"
+        )
+        self.assertEqual(params["maxaveragebitrate"], 128000)
+        self.assertIsInstance(params["maxaveragebitrate"], int)
+        self.assertEqual(params["maxplaybackrate"], 48000)
+        self.assertEqual(params["stereo"], 1)
 
 
 class H264SdpTest(TestCase):

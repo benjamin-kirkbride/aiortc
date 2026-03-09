@@ -25,6 +25,7 @@ FMTP_INT_PARAMETERS = [
     "apt",
     "max-fr",
     "max-fs",
+    "maxaveragebitrate",
     "maxplaybackrate",
     "minptime",
     "stereo",

@@ -268,6 +268,33 @@ class RTCRtpCodecParametersTest(TestCase):
             ],
         )
 
+    def test_find_common_codecs_merges_remote_parameters(self) -> None:
+        local_codecs = [
+            RTCRtpCodecParameters(
+                mimeType="audio/opus",
+                clockRate=48000,
+                channels=2,
+                payloadType=96,
+                parameters={"application": "audio"},
+            ),
+        ]
+        remote_codecs = [
+            RTCRtpCodecParameters(
+                mimeType="audio/opus",
+                clockRate=48000,
+                channels=2,
+                payloadType=111,
+                parameters={"maxaveragebitrate": 128000, "stereo": 1},
+            ),
+        ]
+        common = find_common_codecs(local_codecs, remote_codecs)
+        self.assertEqual(len(common), 1)
+        self.assertEqual(common[0].payloadType, 111)
+        # Remote parameters are merged, local-only params preserved
+        self.assertEqual(common[0].parameters["maxaveragebitrate"], 128000)
+        self.assertEqual(common[0].parameters["stereo"], 1)
+        self.assertEqual(common[0].parameters["application"], "audio")
+
     def test_filter_preferred_codecs(self) -> None:
         codecs = [
             RTCRtpCodecParameters(
