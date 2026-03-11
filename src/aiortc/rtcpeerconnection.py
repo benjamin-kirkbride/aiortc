@@ -101,6 +101,9 @@ def find_common_codecs(
                 codec = copy.deepcopy(codec)
                 if c.payloadType in rtp.DYNAMIC_PAYLOAD_TYPES:
                     codec.payloadType = c.payloadType
+                # Merge remote codec parameters (receiver preferences)
+                for key, value in c.parameters.items():
+                    codec.parameters[key] = value
                 codec.rtcpFeedback = list(
                     filter(lambda x: x in c.rtcpFeedback, codec.rtcpFeedback)
                 )

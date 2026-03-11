@@ -7,11 +7,17 @@ from av.packet import Packet
 
 from ..jitterbuffer import JitterFrame
 from ..mediastreams import convert_timebase
+from ..rtcrtpparameters import ParametersDict
 from .base import Decoder, Encoder
 
 SAMPLE_RATE = 48000
 SAMPLES_PER_FRAME = 960
 TIME_BASE = fractions.Fraction(1, SAMPLE_RATE)
+
+OPUS_APPLICATION_MODES = frozenset({"voip", "audio", "lowdelay"})
+OPUS_MIN_BITRATE = 6000
+OPUS_MAX_BITRATE = 510000
+OPUS_DEFAULT_BITRATE = 96000
 
 
 class OpusDecoder(Decoder):
@@ -29,12 +35,25 @@ class OpusDecoder(Decoder):
 
 
 class OpusEncoder(Encoder):
-    def __init__(self) -> None:
+    def __init__(self, parameters: Optional[ParametersDict] = None) -> None:
+        if parameters is None:
+            parameters = {}
+
+        bit_rate = int(parameters.get("maxaveragebitrate", OPUS_DEFAULT_BITRATE))
+        bit_rate = max(OPUS_MIN_BITRATE, min(bit_rate, OPUS_MAX_BITRATE))
+
+        # "application" is a local-only parameter (not defined in SDP/RFC 7587).
+        # If set in codec.parameters, it will appear in the SDP fmtp line, but
+        # remote peers will ignore unknown fmtp attributes per RFC.
+        application = str(parameters.get("application", "voip"))
+        if application not in OPUS_APPLICATION_MODES:
+            application = "voip"
+
         self.codec = CodecContext.create("libopus", "w")
-        self.codec.bit_rate = 96000
+        self.codec.bit_rate = bit_rate
         self.codec.format = "s16"
         self.codec.layout = "stereo"
-        self.codec.options = {"application": "voip"}
+        self.codec.options = {"application": application}
         self.codec.sample_rate = SAMPLE_RATE
         self.codec.time_base = TIME_BASE
 

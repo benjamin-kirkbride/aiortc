@@ -170,7 +170,7 @@ def get_encoder(codec: RTCRtpCodecParameters) -> Encoder:
     if mimeType == "audio/g722":
         return G722Encoder()
     elif mimeType == "audio/opus":
-        return OpusEncoder()
+        return OpusEncoder(codec.parameters)
     elif mimeType == "audio/pcma":
         return PcmaEncoder()
     elif mimeType == "audio/pcmu":
